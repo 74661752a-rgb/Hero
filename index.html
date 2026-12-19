@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>영웅시대</title>
+<meta name="claude:search" content="임영웅 노래 288곡을 모아 둔 휴대폰 화면 크기의 주크박스 앱 '영웅시대'입니다. 분류·분위기·검색으로 노래를 고르고, 노래모음으로 이어 듣거나 유튜브·멜론으로 바로 들으러 가고, 내 음악 파일을 넣어 앱 안에서 재생합니다. 진한 파란 머리띠에 햄버거 메뉴가 있고 맨 아래에 이전·재생·멈춤·다음 버튼이 고정되어 있으며, 컴퓨터에서는 가운데 휴대폰 모양 화면으로 보입니다. 뮤직 플레이어나 플레이리스트 앱과 비슷합니다.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 영웅시대 - 휴대폰 화면 크기 */
+/* 글자체: Pretendard (무료 공개 글꼴, jsDelivr에서 불러옴) */
+/* 글자와 바탕 대비는 모두 4.5:1 이상으로 맞춤 */
+/* 간격 규칙: 8 / 16 / 24 만 사용
+   - 묶음 안쪽 8px, 작은 묶음 사이 16px, 큰 묶음(구역) 사이 24px
+   - 모든 내용은 왼쪽 16px 선에서 시작
+   - 카드 안쪽 여백은 네 면 모두 16px
+   - 누르는 단추 높이 48px, 단추 사이 8px */
+:root{color-scheme:light dark;
+ --s1:8px;--s2:16px;--s3:24px;--tap:48px;
+ --bg:light-dark(#e6f5fd,#0a1f30);--card:light-dark(#fff,#12304a);
+ --ink:light-dark(#0d2a3f,#eaf6ff);--sub:light-dark(#4a6a80,#a9c7dc);
+ --head:#1a6a9e;--deep:light-dark(#17689a,#7fd0f7);--tint:light-dark(#dff1fb,#1b4466);
+ --hot:light-dark(#c8243f,#ff8fa0);--onhot:light-dark(#fff,#2a0008);
+ --yt:light-dark(#c4161c,#ff8a80);--ml:light-dark(#00782a,#6ee59a);--err:light-dark(#c4161c,#ff8a80);
+ --line:light-dark(#cfe7f5,#21486a);--desk:light-dark(#cfe9f7,#061522);--bar:#4fb3e8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+/* 글자체: Pretendard 한 가지로 통일하고 굵기로만 위계를 나눔 */
+:root{--font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+body{background:var(--desk);color:var(--ink);font:400 16px/1.6 var(--font);letter-spacing:-0.01em;word-break:keep-all;overflow:hidden;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum"}
+h1,h2{font-family:var(--font);font-weight:700;line-height:1.2;letter-spacing:-0.025em;margin:0}
+p{margin:0}
+button,a.btn,input{font:inherit;font-size:16px;font-weight:500;letter-spacing:-0.01em}
+button,a.btn,label.btn{min-height:var(--tap);border-radius:12px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);padding:0 var(--s2);text-decoration:none}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+p,li,span,label{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 휴대폰 틀: 휴대폰에서는 화면 가득, 컴퓨터에서는 가운데 휴대폰 모양 */
+.phone{height:100%;width:100%;max-width:430px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+@media (min-width:600px) and (min-height:700px){
+ body{display:flex;align-items:center;justify-content:center;padding:var(--s3)}
+ .phone{width:400px;height:min(860px,100%);border-radius:32px;border:8px solid #0d2a3f;box-shadow:0 24px 48px rgba(13,42,63,.3)}
+}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.wrap{padding:0 var(--s2)}
+
+/* 머리띠 + 햄버거 메뉴 */
+.top{background:var(--head);color:#fff;padding:calc(var(--s2) + env(safe-area-inset-top,0px)) var(--s2) var(--s3);position:relative;min-height:304px;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate}
+/* 배너 사진: 얼굴이 보이게 위쪽에 맞추고, 글자 뒤는 어둡게 깔아 대비 4.5:1 이상 유지 */
+.top .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;z-index:-2}
+.top::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,30,48,.55) 0,rgba(8,30,48,0) 28%,rgba(8,30,48,0) 45%,rgba(8,30,48,.82) 75%,rgba(8,30,48,.9) 100%)}
+.bar1{display:flex;align-items:center;justify-content:space-between;gap:var(--s1)}
+.top h1{font-size:36px;font-weight:800;letter-spacing:-0.04em}
+.top p{text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.ham{width:var(--tap);height:var(--tap);padding:0;background:transparent;border:2px solid #fff;flex-direction:column;gap:6px}
+.ham span{display:block;width:24px;height:3px;border-radius:2px;background:#fff}
+.menu{position:absolute;right:var(--s2);top:calc(var(--s2) + var(--tap) + var(--s1) + env(safe-area-inset-top,0px));z-index:5;background:var(--card);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:var(--s1);display:grid;gap:var(--s1);min-width:224px}
+.menu[hidden]{display:none}
+.menu a{display:flex;align-items:center;min-height:var(--tap);padding:0 var(--s2);border-radius:12px;color:var(--ink);text-decoration:none;font-size:17px}
+.menu a:hover,.menu a:focus-visible{background:var(--tint)}
+
+/* 구역: 구역 사이 24px, 제목 아래 16px */
+.sec{margin-top:var(--s3);scroll-margin-top:var(--s2)}
+.sec h2{font-size:24px;margin-bottom:var(--s2)}
+/* 작은 묶음(이름표+내용): 안쪽 8px, 묶음 사이 16px */
+.lab{display:block;font-size:16px;color:var(--sub);margin:0 0 var(--s1)}
+.chips+.lab,.hint+.lab,.mix+.hint+.lab{margin-top:var(--s2)}
+/* 거름 단추: 4칸 바둑판으로 줄을 맞춤, 단추 너비·높이 모두 같게 */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s1)}
+.chips button{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:0 4px;white-space:nowrap;font-size:16px}
+.chips button[aria-pressed=true]{background:var(--tint);border-color:var(--deep);color:var(--deep);font-weight:700}
+.lab{font-weight:600}
+.ctrl button{font-weight:600}
+.ctrl #pp{font-weight:700}
+.mix{width:100%;margin-top:var(--s2);background:var(--card);color:var(--hot);border:2px solid var(--hot)!important;font-size:17px;font-weight:700}
+.mix[hidden],#mixh[hidden],.mixlist[hidden]{display:none}
+/* 노래모음 목록: 카드 사이 8px, 카드 안 네 면 16px */
+.mixlist{list-style:none;padding:0;margin:var(--s2) 0 0;display:grid;gap:var(--s1)}
+.mixcard{background:var(--card);border-radius:16px;padding:var(--s2);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s1);align-items:start}
+.mixcard>b{font-weight:700;font-size:18px;line-height:1.35;letter-spacing:-0.02em}
+.mixcard .meta{font-size:16px;color:var(--sub)}
+.mixcard .yt,.mixcard .mine{width:100%;background:var(--card);border:2px solid currentColor}
+.mixcard .mine{color:var(--hot)}
+.mixcard summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer;color:var(--deep);font-size:16px}
+.mixsongs{list-style:none;padding:0;margin:0 0 var(--s1);display:grid;gap:var(--s1)}
+.mixsongs li{background:none;padding:0;display:block;border-radius:0;outline:0}
+.mixsongs button,.mixsongs span{width:100%;justify-content:flex-start;text-align:left;background:var(--bg);color:var(--ink);min-height:var(--tap);display:flex;align-items:center;padding:0 var(--s2);border-radius:12px;font-size:16px}
+.mixsongs span{color:var(--sub)}
+#q{width:100%;height:var(--tap);border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 var(--s2)}
+#q[aria-invalid=true]{border-color:var(--err)}
+.msg{font-size:16px;color:var(--err);margin-top:var(--s1)}
+.msg:empty{display:none}
+.hint{font-size:16px;color:var(--sub);margin-top:var(--s1)}
+
+/* 노래 카드: 네 면 모두 16px, 카드 사이 8px */
+.cnt{margin:var(--s2) 0 0;font-size:16px;color:var(--sub)}
+ol{list-style:none;padding:0;margin:var(--s1) 0 0;display:grid;gap:var(--s1)}
+li{background:var(--card);border-radius:16px;padding:var(--s2);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s1);align-items:center;outline:2px solid transparent;outline-offset:-2px}
+li.on{outline-color:var(--hot)}
+.pick{background:none;color:inherit;text-align:left;justify-content:flex-start;padding:0;display:block;min-height:var(--tap)}
+.pick b{display:block;font-weight:600;font-size:18px;line-height:1.35;letter-spacing:-0.02em;margin-bottom:4px}
+.pick span{font-size:16px;color:var(--sub)}
+.tag{display:inline-block;font-size:16px;font-weight:500;padding:0 var(--s1);border-radius:99px;background:var(--bg);color:var(--deep);margin-right:var(--s1)}
+.heart{background:var(--bg);color:var(--sub);width:var(--tap);padding:0;font-size:22px}
+.heart[aria-pressed=true]{color:var(--hot)}
+.row2{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:var(--s1)}
+.row2 a,.row2 button{font-size:16px;background:var(--card);border:2px solid currentColor}
+.pl{color:var(--hot)}
+.yt{color:var(--yt)}
+.ml{color:var(--ml)}
+.empty{display:block;color:var(--sub);padding:var(--s3) 0;text-align:center}
+ol+.hint{margin-top:var(--s2)}
+
+/* 많이 들은 노래 */
+.top5{display:grid;gap:var(--s1)}
+.bar{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr) 3em;gap:var(--s1);align-items:center;font-size:16px}
+.bar i{display:block;height:16px;border-radius:8px;background:var(--bar)}
+.bar em{font-style:normal;color:var(--sub);text-align:right}
+
+/* 파일 넣기 카드: 네 면 모두 16px */
+.files{background:var(--card);border-radius:16px;padding:var(--s2)}
+.files>p:first-child{margin-bottom:var(--s2)}
+.files .big{width:100%;background:var(--card);color:var(--deep);border:2px solid var(--deep);font-size:17px;font-weight:700}
+#fi{position:absolute;opacity:0;width:1px;height:1px}
+#fi:focus-visible+.big{outline:3px solid var(--hot);outline-offset:2px}
+.del{width:100%;background:var(--bg);color:var(--ink);margin-top:var(--s2);border:2px solid var(--line)!important}
+footer{padding:var(--s3) 0;color:var(--sub);font-size:16px;text-align:center}
+
+/* 맨 아래 버튼 4개 - 엄지 칸: 높이 48px, 사이 8px, 네 면 16px */
+.ctrl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s1);padding:var(--s2) var(--s2) calc(var(--s2) + env(safe-area-inset-bottom,0px));background:var(--card);border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(13,42,63,.12)}
+.ctrl button{background:var(--bg);color:var(--ink);font-size:17px;padding:0 4px;border:2px solid var(--line)}
+.ctrl #pp{background:var(--hot);color:var(--onhot);border-color:var(--hot)}
+.nw{white-space:nowrap}
+label.lab[for=q]{margin-top:var(--s3)}
+
+/* 지금 고른 노래 표시줄 (아래 버튼 위 한 줄) */
+.nowbar{grid-column:1/-1;display:flex;align-items:baseline;gap:var(--s1);min-width:0}
+.nowbar b{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.nowbar span{font-size:16px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 0}
+.playing .nowbar b{color:var(--hot)}
+.mix{scroll-margin-top:var(--s2)}
+
+/* 짝 못 지은 파일 목록 */
+.pend{margin-top:var(--s2);padding-top:var(--s2);border-top:2px solid var(--line)}
+.pend>b{font-weight:700;font-size:17px}
+.pend ul{list-style:none;padding:0;margin:var(--s2) 0 0;display:grid;gap:var(--s1)}
+.pend li{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s1);background:var(--bg);border-radius:12px;padding:var(--s2);outline:0}
+.fname{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.prow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--s1)}
+.plink{background:var(--card);color:var(--deep);border:2px solid var(--deep)!important;font-weight:700}
+.pdel{background:var(--card);color:var(--ink);border:2px solid var(--line)!important}
+/* 연결 모드 안내줄 */
+.linkbar{grid-column:1/-1;display:flex;align-items:center;gap:var(--s1);background:var(--tint);border-radius:12px;padding:var(--s1) var(--s1) var(--s1) var(--s2)}
+.linkbar[hidden]{display:none}
+.linkbar span{flex:1;font-size:16px;font-weight:600;color:var(--deep);overflow-wrap:anywhere}
+.linkbar button{background:var(--card);color:var(--ink);border:2px solid var(--line);flex:none}
+.linking #list .pick{outline:2px dashed var(--deep);outline-offset:4px;border-radius:8px}
+
+/* 찾기: 다른 분류에 있을 때 '전체에서 보기' */
+.qall{margin-top:var(--s1);background:var(--card);color:var(--deep);border:2px solid var(--deep)!important;font-weight:700}
+.qall[hidden]{display:none}
+.msg.ok{color:var(--deep)}
+
+/* 방송 프로그램 단추: 3칸 바둑판, 이름 아래 곡 수 */
+.progwrap{margin-top:var(--s2)}
+.progwrap[hidden],.proglink[hidden]{display:none}
+.chips.prog{grid-template-columns:repeat(3,minmax(0,1fr))}
+.chips.prog button{flex-direction:column;gap:0;min-height:56px;line-height:1.25;white-space:normal}
+.chips.prog small{font-size:16px;color:var(--sub);font-weight:500}
+.chips.prog button[aria-pressed=true] small{color:var(--deep)}
+.proglink{width:100%;margin-top:var(--s1);background:var(--card);border:2px solid currentColor}
+.progwrap+.lab{margin-top:var(--s2)}
+
+</style>
+</head>
+<body>
+<div class="phone">
+ <div class="scroll" id="scroll">
+  <header class="top">
+   <img class="bg" src="data:image/jpeg;base64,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" alt="검은 정장을 입고 흰 벽에 기대 앉아 있는 임영웅 사진">
+   <div class="bar1">
+    <h1>영웅시대</h1>
+    <button class="ham" id="ham" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
+   </div>
+   <p>임영웅 노래 288곡이 다 들어 있어요.<br><span class="nw">노래를 눌러 보세요.</span></p>
+   <nav class="menu" id="menu" aria-label="메뉴" hidden>
+    <a href="#pick" data-jump="pick">노래 고르기</a>
+    <a href="#mix" data-jump="mix">노래모음 듣기</a>
+    <a href="#most" data-jump="most">많이 들은 노래</a>
+    <a href="#myfiles" data-jump="myfiles">내 음악 파일 넣기</a>
+   </nav>
+  </header>
+
+  <main class="wrap">
+   <section class="sec" id="pick">
+    <h2>노래 고르기</h2>
+    <div class="lab" id="tabs-l">분류</div>
+    <div class="chips" id="tabs" role="group" aria-labelledby="tabs-l"></div>
+    <div class="progwrap" id="progwrap" hidden>
+     <div class="lab" id="progs-l">방송 프로그램</div>
+     <div class="chips prog" id="progs" role="group" aria-labelledby="progs-l"></div>
+     <a class="btn yt proglink" id="proglink" target="_blank" rel="noopener" hidden></a>
+    </div>
+    <div class="lab" id="moods-l">오늘 기분</div>
+    <div class="chips" id="moods" role="group" aria-labelledby="moods-l"></div>
+    <button id="mix" class="mix" aria-describedby="mixh" aria-expanded="false" aria-controls="mixlist">노래모음 듣기</button>
+    <p class="hint" id="mixh">유튜브에 올라온 노래모음 영상 목록이에요. 영상마다 들어 있는 노래를 볼 수 있고, 노래를 누르면 앱 목록에서 그 노래를 골라 줘요.</p>
+    <ul class="mixlist" id="mixlist" hidden></ul>
+    <label class="lab" for="q">노래 제목 찾기</label>
+    <input id="q" type="search" placeholder="제목, 초성(ㅂㄹ), 원곡 가수" aria-describedby="qmsg" autocomplete="off">
+    <p class="msg" id="qmsg" role="status"></p>
+    <button class="qall" id="qall" hidden>전체에서 보기</button>
+    <p class="cnt" id="cnt" aria-live="polite"></p>
+    <ol id="list"></ol>
+    <p class="hint">분위기 분류는 대략 나눈 참고용이에요.</p>
+   </section>
+
+   <section class="sec" id="most">
+    <h2>누님이 많이 들은 노래</h2>
+    <div class="top5" id="top5"></div>
+   </section>
+
+   <section class="sec" id="myfiles">
+    <h2>내 음악 파일 넣기</h2>
+    <div class="files">
+     <p>휴대폰이나 컴퓨터에 있는 임영웅 노래 파일(mp3 등)을 넣으면, 파일 이름을 보고 노래에 알아서 짝지어 줘요. 그다음부터는 이 앱 안에서 바로 재생돼요.</p>
+     <input id="fi" type="file" accept="audio/*" multiple aria-describedby="fmsg ferr">
+     <label class="btn big" for="fi">음악 파일 고르기</label>
+     <p class="msg" id="ferr" role="alert"></p>
+     <div class="pend" id="pend" hidden>
+      <b>노래를 직접 골라 줄 파일</b>
+      <p class="hint">파일 이름에 노래 제목이 없어서 짝을 못 지었어요. '노래 고르기'를 누른 뒤 목록에서 맞는 노래를 누르면 연결돼요.</p>
+      <ul id="pendl"></ul>
+     </div>
+     <p class="hint" id="fmsg" role="status">아직 넣은 파일이 없어요. 파일이 없어도 유튜브·멜론 버튼으로 들을 수 있어요.</p>
+     <button class="del" id="clr">넣은 파일 모두 지우기</button>
+    </div>
+   </section>
+   <footer>파일과 하트·들은 횟수는 이 기기 안에만 저장돼요.</footer>
+  </main>
+ </div>
+
+ <nav class="ctrl" aria-label="재생 버튼">
+  <div class="linkbar" id="linkbar" role="status" hidden><span id="linkt"></span><button id="linkx">취소</button></div>
+  <div class="nowbar" aria-live="polite"><b id="nowt">노래를 골라 주세요</b><span id="nows">목록에서 노래를 누르세요</span></div>
+  <button id="pv" aria-label="이전 노래">◀ 이전</button>
+  <button id="pp" aria-label="재생">재생</button>
+  <button id="st" aria-label="멈춤">멈춤</button>
+  <button id="nx" aria-label="다음 노래">다음 ▶</button>
+ </nav>
+ <audio id="au" hidden></audio>
+</div>
+<script>
+// 영웅시대 - 동작
+{
+// [제목, 분류(1 발표곡·2 리메이크·3 방송·4 유튜브 커버·5 콘서트·쇼츠), 연도, 설명, 분위기, 순서]
+const R=[
+["미워요",1,2016,"데뷔곡 · IM HERO 10 새 버전","잔잔"],["뭣이 중헌디",1,2017,"싱글","신남"],["엘리베이터",1,2018,"싱글","신남"],["계단 말고 엘리베이터",1,2018,"싱글","신남"],["이제 나만 믿어요",1,2020,"미스터트롯 우승곡","잔잔"],["별빛 같은 나의 사랑아",1,2021,"싱글 · 산골총각 영웅 최종회","잔잔"],["London Boy",1,2022,"싱글 Polaroid","신남"],["Polaroid",1,2022,"싱글 Polaroid","잔잔"],["모래 알갱이",1,2023,"싱글 · IM HERO 10 새 버전","눈물"],["Do or Die",1,2023,"싱글","신남"],["Home",1,2024,"싱글","잔잔"],["온기",1,2024,"싱글","잔잔"],
+["무지개",1,2022,"정규 1집","신남"],["손이 참 곱던 그대",1,2022,"정규 1집","잔잔"],["아버지",1,2022,"정규 1집","눈물"],["A bientot",1,2022,"정규 1집 · IM HERO 10 새 버전","잔잔"],["사랑역",1,2022,"정규 1집","신남"],["보금자리",1,2022,"정규 1집","잔잔"],["사랑해 진짜",1,2022,"정규 1집","신남"],["연애편지",1,2022,"정규 1집","잔잔"],["인생찬가",1,2022,"정규 1집","잔잔"],["우리들의 블루스",1,2022,"정규 1집 · 산골총각 영웅 최종회","잔잔"],["다시 만날 수 있을까",1,2022,"정규 1집","눈물"],
+["답장을 보낸지",1,2025,"정규 2집","잔잔"],["순간을 영원처럼",1,2025,"정규 2집 타이틀","잔잔"],["ULSSIGU(얼씨구)",1,2025,"정규 2집","신남"],["들꽃이 될게요",1,2025,"정규 2집","잔잔"],["비가 와서",1,2025,"정규 2집","눈물"],["돌아보지 마세요",1,2025,"정규 2집","눈물"],["알겠어요 미안해요",1,2025,"정규 2집","눈물"],["천국보다 아름다운",1,2025,"싱글","잔잔"],["우리에게 안녕",1,2025,"정규 2집","눈물"],
+["또또",1,2026,"IM HERO 10 타이틀 · 산골총각 영웅 5회 첫 공개","신남"],["모이세",1,2026,"IM HERO 10","신남"],["Baila",1,2026,"IM HERO 10","신남"],["부디 행복해질 것",1,2026,"IM HERO 10","잔잔"],["살아온 우리에게",1,2026,"IM HERO 10","잔잔"],["New York",1,2026,"IM HERO 10","신남"],
+["사랑은 늘 도망가",2,2021,"원곡 이문세 · 드라마 OST","눈물"],["울면서 후회하네",2,2020,"미스터트롯 · 김수찬과 함께","신남"],
+["어느 60대 노부부 이야기",3,2020,"미스터트롯 · 본선 2라운드","눈물"],["바램",3,2020,"미스터트롯 · 예선","눈물"],["일편단심 민들레야",3,2020,"미스터트롯","눈물"],["보라빛 엽서",3,2020,"미스터트롯","잔잔"],["어느 날 문득",3,0,"","잔잔"],["미운 사랑",3,0,"","잔잔"],["노래는 나의 인생",3,0,"","신남"],["히어로",3,0,"","신남"],["두 주먹",3,2020,"미스터트롯","신남"],["소나기",3,0,"","잔잔"],["배신자",3,2020,"미스터트롯 · 결승","신남"],["바보 같지만",3,0,"","잔잔"],["사랑이 이런 건가요",3,2020,"뽕숭아학당 8회","잔잔"],["내게 애인이 생겼어요",3,0,"","신남"],["그날들",3,2020,"사랑의 콜센타 · 원곡 김광석","눈물"],["트랄랄라",3,2020,"사랑의 콜센타 · UV와 함께","신남"],["연모",3,0,"","잔잔"],["Q",3,2021,"사랑의 콜센타","잔잔"],["따라따라",3,0,"","신남"],["날 울린 당신",3,2020,"사랑의 콜센타","눈물"],["잊혀진 계절",3,2020,"사랑의 콜센타 28회 · 임태경과 함께","잔잔"],["서울의 달",3,0,"트롯라디오","잔잔"],["홍랑",3,0,"사랑의 콜센타","눈물"],["여백",3,0,"","눈물"],["나쁜 남자",3,0,"","신남"],["곰배령",3,0,"","잔잔"],["그대는 나의 인생",3,0,"","잔잔"],
+["Wonderful Life",1,2025,"정규 2집","신남",27.1],["그댈 위한 멜로디",1,2025,"정규 2집 · 산골총각 영웅에서 로이킴과 듀엣","잔잔",27.2],["나는야 HERO",1,2025,"정규 2집","신남",29.5],
+// ── 2026-12-17 추가: 유튜브에 공개된 방송·커버 노래 ──
+["천년바위",4,2018,"유튜브 커버 · 원곡 박정식","눈물"],
+["거짓말",4,2019,"유튜브 커버 · 원곡 조항조","눈물"],
+["남자의 인생",4,2019,"유튜브 커버 · 원곡 나훈아","눈물"],
+["남자라는 이유로",4,2019,"유튜브 커버 · 원곡 조항조","눈물"],
+["소풍 같은 인생",4,2019,"유튜브 커버 · 원곡 추가열","신남"],
+["상사화",4,2019,"유튜브 커버 · 원곡 안예은","눈물"],
+["끝사랑",4,2019,"유튜브 커버","눈물"],
+["마량에 가고싶다",4,2019,"유튜브 커버","신남"],
+["사랑해요 그대를",1,2022,"정규 1집","잔잔",22.5],
+["댄싱퀸",3,2020,"미스터트롯 · 팀 무대","신남"],
+["사랑밖에 난 몰라",3,2020,"미스터트롯 · 팀 무대","눈물"],
+["10분내로",3,2020,"미스터트롯 · 팀 무대","신남"],
+["곤드레 만드레",3,2020,"미스터트롯 · 팀 무대","신남"],
+["멋진인생",3,2020,"미스터트롯 · 팀 무대","신남"],
+["그 겨울의 찻집",3,2020,"사랑의 콜센타","눈물"],
+["일소일소 일노일노",3,2020,"사랑의 콜센타","신남"],
+["Despacito",3,2020,"사랑의 콜센타","신남"],
+["항구의 남자",3,2020,"사랑의 콜센타","신남"],
+["그리움만 쌓이네",3,2020,"사랑의 콜센타","눈물"],
+["사랑의 미로",3,2020,"사랑의 콜센타","잔잔"],
+["옛사랑",3,2020,"사랑의 콜센타","눈물"],
+["세월 베고 길게 누운 구름 한 조각",3,2020,"사랑의 콜센타","눈물"],
+["사랑할 나이",3,2020,"사랑의 콜센타","신남"],
+["마법의 성",3,2020,"사랑의 콜센타","잔잔"],
+["아로하",3,2020,"사랑의 콜센타","신남"],
+["서른 즈음에",3,2020,"사랑의 콜센타","눈물"],
+["비상",3,2020,"사랑의 콜센타","눈물"],
+["시계바늘",3,2020,"사랑의 콜센타","신남"],
+["남쪽 끝섬",3,2020,"사랑의 콜센타","잔잔"],
+["서시",3,2020,"사랑의 콜센타","눈물"],
+["0시의 이별",3,2020,"사랑의 콜센타","눈물"],
+["My Heart Will Go On",3,2020,"사랑의 콜센타","눈물"],
+["이별",3,2020,"사랑의 콜센타","눈물"],
+["미워도 다시 한번",3,2020,"사랑의 콜센타","눈물"],
+["진달래꽃",3,2020,"사랑의 콜센타","눈물"],
+["너무합니다",3,2020,"사랑의 콜센타","신남"],
+["쓰러집니다",3,2020,"사랑의 콜센타","신남"],
+["비나리",3,2020,"사랑의 콜센타","눈물"],
+["엄마의 노래",3,2020,"사랑의 콜센타","눈물"],
+["오래된 노래",3,2020,"사랑의 콜센타","잔잔"],
+["잃어버린 30년",3,2020,"사랑의 콜센타","눈물"],
+["알 수 없는 인생",3,2020,"사랑의 콜센타","눈물"],
+["암연",3,2020,"사랑의 콜센타","눈물"],
+["바보 같은 사나이",3,2020,"사랑의 콜센타","눈물"],
+["고향으로 가는 배",3,2020,"사랑의 콜센타","눈물"],
+["지금 이 순간",3,2020,"사랑의 콜센타","잔잔"],
+["아내에게 바치는 노래",3,2020,"사랑의 콜센타","눈물"],
+["가지마",3,2020,"사랑의 콜센타","눈물"],
+["사랑",3,2020,"사랑의 콜센타","잔잔"],
+["흐린 가을 하늘에 편지를 써",3,2020,"사랑의 콜센타","눈물"],
+["넌 감동이었어",3,2020,"사랑의 콜센타","눈물"],
+["별빛이 내린다",3,2020,"사랑의 콜센타","잔잔"],
+["니가 올래 내가 갈까",3,2020,"사랑의 콜센타","신남"],
+["빈 지게",3,2020,"사랑의 콜센타","눈물"],
+["꿈인지 생신지",3,2020,"사랑의 콜센타","신남"],
+["외로운 사람들",3,2020,"사랑의 콜센타","눈물"],
+["걷고 싶다",3,2020,"사랑의 콜센타","눈물"],
+["한잔의 눈물",3,2020,"사랑의 콜센타","눈물"],
+["사랑 Two",3,2020,"사랑의 콜센타","신남"],
+["여자 여자 여자",3,2020,"사랑의 콜센타","신남"],
+["후",3,2020,"사랑의 콜센타","신남"],
+["I'm Yours",3,2020,"사랑의 콜센타","신남"],
+["그대와 영원히",3,2020,"사랑의 콜센타","잔잔"],
+["홍시",3,2020,"사랑의 콜센타","눈물"],
+["애모",3,2020,"사랑의 콜센타","눈물"],
+["봄봄봄",3,2020,"사랑의 콜센타","신남"],
+["잊었니",3,2020,"사랑의 콜센타","눈물"],
+["그 중에 그대를 만나",3,2020,"사랑의 콜센타","잔잔"],
+["만약에",3,2020,"사랑의 콜센타","눈물"],
+["한 남자",3,2020,"사랑의 콜센타","눈물"],
+["연",3,2020,"사랑의 콜센타","신남"],
+["휘파람",3,2020,"사랑의 콜센타","신남"],
+["사랑의 바보",3,2020,"사랑의 콜센타","잔잔"],
+["너의 모든 순간",3,2020,"사랑의 콜센타","잔잔"],
+["잊어야 한다는 마음으로",3,2020,"사랑의 콜센타","눈물"],
+["빗속을 둘이서",3,2020,"사랑의 콜센타","잔잔"],
+["그런 사람 또 없습니다",3,2020,"사랑의 콜센타","눈물"],
+["목로주점",3,2020,"사랑의 콜센타","신남"],
+["죽는 시늉",3,2021,"사랑의 콜센타","신남"],
+["내 마음 별과 같이",3,2021,"사랑의 콜센타","잔잔"],
+["흥얼흥얼",3,2021,"사랑의 콜센타","신남"],
+["당신",3,2021,"사랑의 콜센타","눈물"],
+["애낳고 30년",3,2021,"사랑의 콜센타","눈물"],
+["다시 사랑한다면",3,2021,"사랑의 콜센타","눈물"],
+["여자로 보여",3,2021,"사랑의 콜센타","신남"],
+["애정표현",3,2021,"사랑의 콜센타","신남"],
+["단 한사람",3,2021,"사랑의 콜센타","눈물"],
+["아버지와 딸",3,2021,"사랑의 콜센타","눈물"],
+["운명 같은 여인",3,2021,"사랑의 콜센타","신남"],
+["난 남자다",3,2021,"사랑의 콜센타","신남"],
+["한잔의 인생",3,2021,"사랑의 콜센타","신남"],
+["사랑의 아픔 딛고",3,2021,"사랑의 콜센타","눈물"],
+["붉은 입술",3,2021,"사랑의 콜센타","신남"],
+["아파요",3,2021,"사랑의 콜센타","눈물"],
+["비망록",3,2021,"사랑의 콜센타","눈물"],
+["가슴은 알죠",3,2021,"사랑의 콜센타","눈물"],
+["희나리",3,2021,"사랑의 콜센타","눈물"],
+["우린 제법 잘 어울려요",3,2021,"사랑의 콜센타","신남"],
+["그대라는 사치",3,2021,"사랑의 콜센타","눈물"],
+["데스노트",3,2021,"사랑의 콜센타","잔잔"],
+["Beautiful",3,2021,"사랑의 콜센타","잔잔"],
+["챔피언 (with 영탁)",3,2020,"사랑의 콜센타 · 듀엣","신남"],
+["나무꾼 (with TOP7)",3,2020,"사랑의 콜센타 · 듀엣","신남"],
+["그대 안의 블루 (with 박태리)",3,2020,"사랑의 콜센타 · 듀엣","잔잔"],
+["진정인가요 (with 이찬원)",3,2020,"사랑의 콜센타 · 듀엣","신남"],
+["애상 (with 장민호·이찬원)",3,2020,"사랑의 콜센타 · 듀엣","눈물"],
+["A Whole New World (with 정동원)",3,2020,"사랑의 콜센타 · 듀엣","잔잔"],
+["Shape Of My Heart (with 김호중)",3,2020,"사랑의 콜센타 · 듀엣","잔잔"],
+["있을 때 잘해 (with 장민호)",3,2020,"사랑의 콜센타 · 듀엣","신남"],
+["환희 (with 정동원)",3,2020,"사랑의 콜센타 · 듀엣","신남"],
+["나침반 (with 황윤성)",3,2020,"사랑의 콜센타 · 듀엣","신남"],
+["고백 (with 크러쉬)",3,2020,"사랑의 콜센타 · 듀엣","눈물"],
+["가시리 (with KCM)",3,2020,"사랑의 콜센타 · 듀엣","눈물"],
+["아마도 그건 (with 김희재)",3,2020,"사랑의 콜센타 · 듀엣","신남"],
+["오래 전 그날 (with 최현우)",3,2020,"사랑의 콜센타 · 듀엣","눈물"],
+["Beauty And The Beast (with 에일리)",3,2020,"사랑의 콜센타 · 듀엣","잔잔"],
+["천개의 바람이 되어 (with 정동원)",3,2020,"사랑의 콜센타 · 듀엣","눈물"],
+["행복을 주는 사람 (with 갈소원)",3,2020,"사랑의 콜센타 · 듀엣","신남"],
+["청혼 (with 김희재·영탁·김호중)",3,2020,"사랑의 콜센타 · 듀엣","신남"],
+["내 여자라니까 (with 김희재)",3,2021,"사랑의 콜센타 · 듀엣","신남"],
+["얼쑤 (with 김다현)",3,2021,"사랑의 콜센타 · 듀엣","신남"],
+["나에게로 떠나는 여행 (with 이찬원)",3,2021,"사랑의 콜센타 · 듀엣","신남"],
+["For You (with 김선준)",3,2021,"사랑의 콜센타 · 듀엣","신남"],
+["내 사람 (with 영탁)",3,2021,"사랑의 콜센타 · 듀엣","잔잔"],
+["Lucky (with 거미)",3,2021,"사랑의 콜센타 · 듀엣","신남"],
+["사랑 빛 (with 김희재)",3,2021,"사랑의 콜센타 · 듀엣","신남"],
+["바다에 누워",3,2020,"뽕숭아학당","잔잔"],
+["응급실",3,2020,"뽕숭아학당","눈물"],
+["총 맞은 것처럼",3,2020,"뽕숭아학당","눈물"],
+["대박이야",3,2020,"뽕숭아학당","신남"],
+["비 내리는 영동교",3,2020,"뽕숭아학당","신남"],
+["사랑님",3,2020,"뽕숭아학당","신남"],
+["고향무정",3,2020,"뽕숭아학당","신남"],
+["갈무리",3,2020,"뽕숭아학당","잔잔"],
+["허공",3,2020,"뽕숭아학당","눈물"],
+["난 괜찮아",3,2020,"뽕숭아학당","신남"],
+["동행",3,2020,"뽕숭아학당","눈물"],
+["최고 친구",3,2020,"뽕숭아학당","신남"],
+["애가 타",3,2020,"뽕숭아학당","신남"],
+["보고 싶다",3,2020,"뽕숭아학당","눈물"],
+["빈 잔",3,2020,"뽕숭아학당","신남"],
+["그대여 변치 마오",3,2020,"뽕숭아학당","신남"],
+["그대와 함께",3,2020,"뽕숭아학당","신남"],
+["I'm Not The Only One",3,2020,"뽕숭아학당","눈물"],
+["오랜만이야",3,2020,"뽕숭아학당","신남"],
+["자랑",3,2020,"뽕숭아학당","잔잔"],
+["Bk Love",3,2020,"뽕숭아학당","신남"],
+["Rain",3,2020,"뽕숭아학당","신남"],
+["나이",3,2020,"뽕숭아학당","눈물"],
+["고칠게",3,2020,"뽕숭아학당","신남"],
+["나 그대에게 모두 드리리",3,2020,"뽕숭아학당","신남"],
+["당돌한 여자",3,2020,"뽕숭아학당","신남"],
+["진또배기",3,2020,"뽕숭아학당","신남"],
+["우울한 편지",3,2020,"뽕숭아학당","눈물"],
+["화개장터 (with 조영남)",3,2020,"뽕숭아학당 · 듀엣","신남"],
+["여러분 (with 김연자)",3,2020,"뽕숭아학당 · 듀엣","신남"],
+["미안 미안해 (with 이찬원)",3,2020,"뽕숭아학당 · 듀엣","신남"],
+["러브레터 (with 이찬원·장민호)",3,2020,"뽕숭아학당 · 듀엣","신남"],
+["사랑합니다 (with 영탁)",3,2020,"뽕숭아학당 · 듀엣","신남"],
+["밥만 잘 먹더라 (with 이찬원)",3,2020,"뽕숭아학당 · 듀엣","신남"],
+["올포유 (with 효정)",3,2020,"뽕숭아학당 · 듀엣","신남"],
+["겁쟁이 (with 이찬원)",3,2020,"뽕숭아학당 · 듀엣","신남"],
+["다행이다",3,2025,"불후의 명곡","눈물"],
+["그대 그리고 나",3,2025,"불후의 명곡","눈물"],
+["그때 헤어지면 돼",3,2025,"불후의 명곡 · 원곡 로이킴","눈물"],
+["삼성동 (with 최유리)",3,2025,"불후의 명곡 · 듀엣","잔잔"],
+["내 사랑 그대여",4,2020,"유튜브 영상","잔잔"],
+["Home · 마이클 부블레",3,2020,"사랑의 콜센타","잔잔"],
+// ── 2026-12-17 추가: 콘서트·쇼츠·단체곡 ──
+["천상연",5,2025,"콘서트 영웅 노래자랑 · 쇼츠","잔잔"],
+["사랑했나봐",5,2025,"콘서트 영웅 노래자랑 · 쇼츠","잔잔"],
+["내 사랑 내 곁에",5,2025,"콘서트 영웅 노래자랑 · 쇼츠","눈물"],
+["당신이 좋아",4,2016,"유튜브 첫 커버 영상","신남"],
+["난 정말 몰랐었네",3,2021,"사랑의 콜센타","눈물"],
+["인생",3,2021,"사랑의 콜센타","눈물"],
+["날 보러 와요",3,2020,"사랑의 콜센타 · 단체곡","신남"],
+["제비처럼",3,2020,"사랑의 콜센타 · 단체곡","신남"],
+["영일만 친구",3,2020,"사랑의 콜센타 · 단체곡","신남"],
+["질풍가도",3,2020,"사랑의 콜센타 · 단체곡","신남"],
+["SUNNY",3,2020,"사랑의 콜센타 · 단체곡","신남"],
+["천생연분",3,2020,"사랑의 콜센타 · 단체곡","신남"],
+["강원도 아리랑",3,2020,"사랑의 콜센타 · 단체곡","신남"],
+["사랑의 트위스트",3,2020,"사랑의 콜센타 · 단체곡","신남"],
+["제3한강교",3,2020,"사랑의 콜센타 · 단체곡","신남"],
+["젊음의 노트",3,2020,"사랑의 콜센타 · 단체곡","신남"],
+["Run To You",3,2020,"사랑의 콜센타 · 단체곡","신남"],
+["천년지기",3,2020,"사랑의 콜센타 · 단체곡","신남"],
+["빵빵",3,2020,"사랑의 콜센타 · 단체곡","신남"],
+["사랑사랑사랑",3,2020,"사랑의 콜센타 · 단체곡","잔잔"],
+["깊은 밤을 날아서",3,2020,"사랑의 콜센타 · 단체곡","잔잔"],
+["어떤이의 꿈",3,2020,"사랑의 콜센타 · 단체곡","잔잔"],
+["누이",3,2020,"사랑의 콜센타 · 단체곡","잔잔"],
+["정말 사랑했을까",3,2020,"사랑의 콜센타 · 영탁·최현우·소유찬과 함께","잔잔"],
+["사랑해 누나",3,2020,"사랑의 콜센타 · 영탁·이찬원과 함께","신남"],
+["희망가",3,2021,"사랑의 콜센타 · 단체곡","잔잔"],
+["추억속으로",3,2021,"사랑의 콜센타 · 단체곡","잔잔"],
+["행운을 드립니다",3,2021,"사랑의 콜센타 · 단체곡","신남"],
+["무조건",3,2020,"뽕숭아학당 · 단체곡","신남"],
+["어머나",3,2020,"뽕숭아학당 · 단체곡","신남"],
+["너는 내 남자",3,2020,"뽕숭아학당 · 단체곡","신남"],
+["늑대와 함께 춤을",3,2020,"뽕숭아학당 · 단체곡","신남"],
+// ── 2026-12-19 추가: 직접 보내 주신 영상 ──
+["괜찮아",4,0,"원곡 김철민 · 보내 주신 영상","잔잔",null,"ZTvQmy30TG8"],
+// ── 2026-12-19 추가: SBS 산골총각 영웅 (2026) ──
+["사랑합니다 · 산골총각 영웅",3,2026,"산골총각 영웅 · 원곡 팀","잔잔"],
+["희재",3,2026,"산골총각 영웅 3회 · 원곡 성시경","눈물"],
+["그대 내 품에 (with 조째즈)",3,2026,"산골총각 영웅 3회 · 원곡 유재하","잔잔"],
+["하숙생",3,2026,"산골총각 영웅 3회 · 원곡 최희준","잔잔"],
+["오르막길",3,2026,"산골총각 영웅 3회 · 원곡 윤종신","눈물"],
+["거리에서",3,2026,"산골총각 영웅 최종회 · 원곡 김광석","눈물"],
+["자니 (with 김도훈)",3,2026,"산골총각 영웅 최종회 · 원곡 프라이머리","신남"],
+// ── 2026-12-19 추가: 콘서트에서 부른 노래 ──
+["비와 당신",5,2022,"2022 전국투어 콘서트","눈물"],
+["돌아와요 부산항에",5,2024,"2024 상암 콘서트 메들리 · 원곡 조용필","신남"],
+["어쩌다 마주친 그대",5,2024,"2024 상암 콘서트 메들리 · 원곡 송골매","신남"],
+["아파트",5,2024,"2024 상암 콘서트 메들리 · 원곡 윤수일","신남"],
+["남행열차",5,2024,"2024 상암 콘서트 메들리 · 원곡 김수희","신남"],
+["동백 아가씨",5,2024,"2024 리사이틀 · 원곡 이미자","눈물"],
+["가슴 아프게",5,2024,"2024 리사이틀 · 원곡 남진","눈물"],
+["슬픔의 심로",5,2024,"2024 리사이틀","눈물"],
+["Can't Take My Eyes Off You",5,2026,"2026 고양 스타디움 콘서트 · 팝송","신남"],
+// ── 2026-12-19 추가: 유튜브 커버 ──
+["Tennessee Whiskey",4,2020,"유튜브 커버 · 영광극장 인생곡 과제 발표 · 원곡 크리스 스테이플턴","잔잔"]
+];
+const CAT=["","발표곡","리메이크","방송","유튜브 커버","콘서트"];
+// 원곡 가수 (설명에 원곡이 안 적힌 노래에 붙여 줌)
+const ORIG={"바램": "노사연", "어느 60대 노부부 이야기": "김목경", "일편단심 민들레야": "조용필", "보라빛 엽서": "설운도", "울면서 후회하네": "주현미", "잊혀진 계절": "이용", "트랄랄라": "UV", "Q": "조용필", "사랑밖에 난 몰라": "심수봉", "10분내로": "김연자", "곤드레 만드레": "박현빈", "그 겨울의 찻집": "조용필", "Despacito": "루이스 폰시", "그리움만 쌓이네": "여진", "사랑의 미로": "최진희", "옛사랑": "이문세", "사랑할 나이": "배일호", "마법의 성": "더 클래식", "아로하": "쿨", "서른 즈음에": "김광석", "비상": "임재범", "시계바늘": "신유", "서시": "신성우", "0시의 이별": "배호", "My Heart Will Go On": "셀린 디온", "이별": "패티김", "진달래꽃": "마야", "비나리": "심수봉", "오래된 노래": "스탠딩 에그", "잃어버린 30년": "설운도", "알 수 없는 인생": "이문세", "암연": "고한우", "지금 이 순간": "뮤지컬 지킬 앤 하이드", "아내에게 바치는 노래": "하수영", "흐린 가을 하늘에 편지를 써": "김광석", "넌 감동이었어": "성시경", "별빛이 내린다": "안녕하신가영", "빈 지게": "남진", "걷고 싶다": "조용필", "사랑 Two": "윤도현", "여자 여자 여자": "설운도", "I'm Yours": "제이슨 므라즈", "그대와 영원히": "이문세", "홍시": "나훈아", "애모": "김수희", "봄봄봄": "로이킴", "그 중에 그대를 만나": "이선희", "만약에": "태연", "한 남자": "김종국", "연": "빅마마", "너의 모든 순간": "성시경", "잊어야 한다는 마음으로": "김광석", "빗속을 둘이서": "금과 은", "그런 사람 또 없습니다": "이승철", "목로주점": "이연실", "다시 사랑한다면": "도원경", "비망록": "김용임", "희나리": "구창모", "우린 제법 잘 어울려요": "성시경", "그대라는 사치": "한동근", "Beautiful": "크러쉬", "챔피언": "싸이", "그대 안의 블루": "김현철·이소라", "애상": "쿨", "있을 때 잘해": "오승근", "환희": "정수라", "고백": "델리스파이스", "아마도 그건": "최백호", "천개의 바람이 되어": "임형주", "나에게로 떠나는 여행": "버즈", "Lucky": "제이슨 므라즈", "바다에 누워": "높은음자리", "응급실": "izi", "총 맞은 것처럼": "백지영", "비 내리는 영동교": "주현미", "고향무정": "오기택", "갈무리": "나훈아", "허공": "조용필", "동행": "최성수", "보고 싶다": "김범수", "빈 잔": "남진", "그대여 변치 마오": "남진", "I'm Not The Only One": "샘 스미스", "나 그대에게 모두 드리리": "이장희", "당돌한 여자": "서주경", "우울한 편지": "유재하", "화개장터": "조영남", "여러분": "윤복희", "밥만 잘 먹더라": "옴므", "올포유": "쿨", "겁쟁이": "버즈", "다행이다": "이적", "그대 그리고 나": "소리새", "사랑했나봐": "윤도현", "내 사랑 내 곁에": "김현식", "난 정말 몰랐었네": "최병걸", "날 보러 와요": "방미", "제비처럼": "윤승희", "영일만 친구": "최백호", "질풍가도": "유정석", "SUNNY": "보니 엠", "천생연분": "솔리드", "사랑의 트위스트": "설운도", "제3한강교": "혜은이", "젊음의 노트": "유미리", "Run To You": "DJ DOC", "깊은 밤을 날아서": "이문세", "어떤이의 꿈": "봄여름가을겨울", "누이": "설운도", "정말 사랑했을까": "브라운아이드소울", "무조건": "박상철", "어머나": "장윤정", "너는 내 남자": "한혜진", "Can't Take My Eyes Off You": "프랭키 밸리", "끝사랑": "김범수"};
+const baseT=t=>t.replace(/\s*\(with[^)]*\)/,"").trim();
+const S=R.map((r,i)=>{const o=ORIG[baseT(r[0])],n=r[3]||"";return {id:i,t:r[0],c:r[1],y:r[2],n:o&&!/원곡/.test(n)?(n?n+" · ":"")+"원곡 "+o:n,m:r[4],o:r[5]??i,v:r[6]}});
+const D=[...S].sort((a,b)=>a.o-b.o);
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// 이 기기에 저장 (하트·들은 횟수)
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let fav=new Set(load("hj-fav",[])),plays=load("hj-plays",{}),urls={};
+let ui={tab:"all",mood:"",q:"",cur:-1,prog:""};
+const au=$("au"),phone=document.querySelector(".phone");
+
+// [값, 짧은 이름(단추), 긴 이름(읽어 주기)]
+const TABS=[["all","전체","전체"],["1","발표곡","발표곡"],["2","리메이크","리메이크 · 다시 부른 노래"],["3","방송","방송에서 부른 노래"],["4","커버","유튜브 커버"],["5","콘서트","콘서트에서 부른 노래"],["fav","♥ 좋아요","좋아하는 노래"],["file","내 파일","파일 있는 노래"]];
+const MOODS=[["","전부"],["신남","신나게"],["잔잔","잔잔하게"],["눈물","눈물 나게"]];
+const MOODNAME={"신남":"신나게","잔잔":"잔잔하게","눈물":"눈물 나게"};
+// 영상 주소(v)를 아는 노래는 그 영상을, 모르면 유튜브 검색을 열어 줌
+const yt=s=>s.v?"https://www.youtube.com/watch?v="+s.v:"https://www.youtube.com/results?search_query="+encodeURIComponent("임영웅 "+s.t);
+const ml=s=>"https://www.melon.com/search/total/index.htm?q="+encodeURIComponent("임영웅 "+s.t);
+const meta=s=>[s.y||"",CAT[s.c],s.n].filter(Boolean).join(" · ");
+
+// ── 노래 제목 찾기 ──
+// 초성 검색: "ㅂㄹ"처럼 자음만 써도, "바ㄹ"처럼 섞어 써도 찾아 줌
+const CHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+const choOf=c=>{const k=c.charCodeAt(0)-44032;return k>=0&&k<11172?CHO[Math.floor(k/588)]:c};
+const isJamo=c=>/[ㄱ-ㅎ]/.test(c);
+const onlyCho=q=>/^[ㄱ-ㅎ]+$/.test(q);
+function hit(t,q){
+ if(![...q].some(isJamo))return t.includes(q);
+ for(let i=0;i+q.length<=t.length;i++){let ok=true;for(let j=0;j<q.length&&ok;j++){const qc=q[j],tc=t[i+j];ok=isJamo(qc)?(choOf(tc)==qc||tc==qc):tc==qc}if(ok)return true}
+ return false;
+}
+// 외국어 제목은 한글 발음으로도 찾게 함
+const ALIAS={"Tennessee Whiskey":"테네시위스키","A bientot":"아비앙또 아비엔또","London Boy":"런던보이","Polaroid":"폴라로이드","Do or Die":"두오어다이","Home":"홈","Baila":"바일라","New York":"뉴욕","Wonderful Life":"원더풀라이프","나는야 HERO":"나는야히어로","히어로":"hero","10분내로":"십분내로","0시의 이별":"영시의이별","Despacito":"데스파시토","My Heart Will Go On":"마이하트윌고온 타이타닉","Shape Of My Heart (with 김호중)":"쉐입오브마이하트","I'm Yours":"아임유어스","I'm Not The Only One":"아임낫디온리원","A Whole New World (with 정동원)":"어홀뉴월드 알라딘","Beauty And The Beast (with 에일리)":"미녀와야수 뷰티앤더비스트","Run To You":"런투유","SUNNY":"써니","Bk Love":"비케이러브","Rain":"레인","Q":"큐","Lucky (with 거미)":"럭키","For You (with 김선준)":"포유","Beautiful":"뷰티풀","Home · 마이클 부블레":"홈","사랑 Two":"사랑투","ULSSIGU(얼씨구)":"얼씨구 ulssigu","Can't Take My Eyes Off You":"캔트테이크마이아이즈오프유","자니 (with 김도훈)":"jonny 조니"};
+const flat=x=>x.replace(/\s/g,"").toLowerCase();
+const cleanQ=q=>flat(q).replace(/^임영웅/,"");
+// 점수: 2 = 제목·발음이 맞음, 1 = 원곡 가수·방송 이름이 맞음, 0 = 안 맞음
+function score(s,q){
+ if(hit(flat(s.t+(ALIAS[s.t]||"")),q))return 2;
+ if(q.length>=2&&![...q].some(isJamo)&&flat(s.n).includes(q))return 1;
+ return 0;
+}
+// 제목이 맞는 노래가 있으면 제목만 보여 주고, 없을 때만 원곡 가수·방송 이름으로 찾음
+function find(list,q){const r=list.map(s=>[s,score(s,q)]).filter(x=>x[1]),t=r.filter(x=>x[1]==2);return (t.length?t:r).map(x=>x[0])}
+// ── 방송 프로그램 ──
+// 설명(n)에 적힌 방송 이름으로 프로그램을 정함. 방송곡이 아니어도 방송에서 부른 곡(예: 이제 나만 믿어요)은 함께 묶음
+const PROGS=[
+ {k:"미스터트롯",l:"미스터트롯",m:/미스터트롯/,u:"https://www.youtube.com/watch?v=V8S--05LCSo",ul:"미스터트롯 경연무대 모음 영상"},
+ {k:"콜센타",l:"사랑의 콜센타",m:/콜센타/,u:"https://www.youtube.com/watch?v=fgnAnpM253Y",ul:"사랑의 콜센타 노래모음 2시간 영상"},
+ {k:"뽕숭아",l:"뽕숭아학당",m:/뽕숭아학당/,u:"https://www.youtube.com/results?search_query="+encodeURIComponent("임영웅 뽕숭아학당"),ul:"유튜브에서 뽕숭아학당 무대 찾기"},
+ {k:"불후",l:"불후의 명곡",m:/불후의 명곡/,u:"https://www.youtube.com/results?search_query="+encodeURIComponent("불후의 명곡 임영웅과 친구들"),ul:"유튜브에서 불후의 명곡 특집 찾기"},
+ {k:"산골",l:"산골총각 영웅",m:/산골총각/,u:"https://www.youtube.com/results?search_query="+encodeURIComponent("산골총각 영웅 임영웅 노래"),ul:"유튜브에서 산골총각 영웅 노래 찾기"},
+ {k:"기타",l:"기타 방송",m:null,u:"https://www.youtube.com/watch?v=SD-QJxIS-qo",ul:"트롯라디오 무대 모음 영상"}
+];
+// ── 콘서트 ──  s = 그 콘서트에서 부른 노래(기사에 나온 순서)
+const TOURS=[
+ {k:"t22",l:"2022 전국투어",u:"임영웅 2022 IM HERO 전국투어 콘서트",s:["보금자리","사랑해요 그대를","사랑역","다시 만날 수 있을까","London Boy","A bientot","비와 당신","어느 60대 노부부 이야기","인생찬가"]},
+ {k:"t22e",l:"2022 앵콜 고척",u:"임영웅 2022 IM HERO 앵콜 고척돔",s:["London Boy","무지개","보금자리","다시 만날 수 있을까","사랑은 늘 도망가","A bientot","Polaroid","우리들의 블루스","인생찬가","계단 말고 엘리베이터","따라따라"]},
+ {k:"t23",l:"2023 전국투어",u:"임영웅 2023 IM HERO 전국투어 콘서트",s:["Do or Die","모래 알갱이"]},
+ {k:"t24",l:"2024 상암 스타디움",u:"임영웅 IM HERO THE STADIUM 상암",s:["무지개","보금자리","계단 말고 엘리베이터","소나기","사랑해요 그대를","따라따라","사랑은 늘 도망가","사랑역","사랑해 진짜","바램","온기","모래 알갱이","우리들의 블루스","돌아와요 부산항에","어쩌다 마주친 그대","아파트","남행열차","A bientot","Home","히어로","별빛 같은 나의 사랑아","서울의 달","인생찬가"]},
+ {k:"t24r",l:"2024 리사이틀",u:"임영웅 리사이틀 RE:CITAL",s:["동백 아가씨","가슴 아프게","0시의 이별","빗속을 둘이서","사랑의 미로","노래는 나의 인생","그 겨울의 찻집","슬픔의 심로","걷고 싶다","나 그대에게 모두 드리리","그대와 영원히","어느 60대 노부부 이야기","그대 그리고 나","연애편지","사랑은 늘 도망가"]},
+ {k:"t25",l:"2025 전국투어",u:"임영웅 IM HERO 2 TOUR playlist",s:["Wonderful Life","답장을 보낸지","무지개","ULSSIGU","그댈 위한 멜로디","Do or Die","Home","히어로","우리에게 안녕","사랑해요 그대를","보금자리","나는야 HERO","London Boy","연애편지","우리들의 블루스","이제 나만 믿어요","순간을 영원처럼","별빛 같은 나의 사랑아","돌아보지 마세요","천국보다 아름다운","사랑해 진짜","모래 알갱이","들꽃이 될게요","비가 와서","아버지","인생찬가","천상연","사랑했나봐","내 사랑 내 곁에","오래된 노래","겁쟁이","멋진인생","데스노트","내 여자라니까","진달래꽃"]},
+ {k:"t26",l:"2026 고양 스타디움",u:"임영웅 IM HERO THE STADIUM 2 고양",s:["미워요","사랑은 늘 도망가","Can't Take My Eyes Off You","모래 알갱이","순간을 영원처럼","무지개","사랑해 진짜","계단 말고 엘리베이터","Baila","또또","New York","부디 행복해질 것","살아온 우리에게","온기","비가 와서","A bientot","ULSSIGU","나는야 HERO","보금자리","모이세"]}
+];
+let tourSets=null,tourOrd={};
+function tourSet(k){
+ if(!tourSets){tourSets={};for(const t of TOURS){const ids=[...new Set(t.s.map(x=>byName(x)?.id).filter(v=>v!=null))];tourOrd[t.k]=ids;tourSets[t.k]=new Set(ids)}}
+ return tourSets[k];
+}
+const inAnyTour=s=>s.c==5||TOURS.some(t=>tourSet(t.k).has(s.id));
+// ── 리메이크 ── 다른 가수 노래를 다시 부른 곡 + 자기 노래를 새로 편곡한 곡
+const REMK=[
+ {k:"rel",l:"음원으로 나온 곡",f:s=>s.c==2||/IM HERO 10 새 버전/.test(s.n),u:"임영웅 리메이크 음원"},
+ {k:"bc",l:"방송에서 다시 부른 곡",f:s=>s.c==3,u:"임영웅 방송 리메이크 무대"},
+ {k:"cn",l:"콘서트에서 다시 부른 곡",f:s=>s.c==5,u:"임영웅 콘서트 커버 무대"},
+ {k:"yt",l:"유튜브 커버",f:s=>s.c==4,u:"임영웅 커버 영상"}
+];
+const isRemake=s=>REMK.some(g=>g.f(s));
+const remkOf=s=>(REMK.find(g=>g.f(s))||{}).k;
+// ── 유튜브 커버 ── 커버 영상이 따로 있는 노래(다른 칸에 있는 노래도 연결)
+const COVER_LINK={"그 겨울의 찻집":2018,"바램":0,"I'm Yours":0};
+const coverY=s=>s.c==4?s.y:(s.t in COVER_LINK?COVER_LINK[s.t]:null);
+const COVG=[
+ {k:"early",l:"데뷔 초 커버 (2016~2019)",ul:"유튜브에서 데뷔 초 커버 영상 찾기",f:s=>{const y=coverY(s);return y>=2016&&y<=2019},u:"임영웅 커버 영상 2018 2019"},
+ {k:"later",l:"2020년 이후 커버",ul:"유튜브에서 2020년 이후 커버 영상 찾기",f:s=>coverY(s)>=2020,u:"임영웅 커버 영상"},
+ {k:"etc",l:"날짜 모르는 커버",ul:"유튜브에서 임영웅 커버 영상 찾기",f:s=>coverY(s)===0,u:"임영웅 cover"}
+];
+const isCover=s=>coverY(s)!=null;
+const covOf=s=>(COVG.find(g=>g.f(s))||{}).k;
+const progOf=s=>{const p=PROGS.find(p=>p.m&&p.m.test(s.n));return p?p.k:(s.c==3?"기타":"")};
+const isBroadcast=s=>!!progOf(s);
+const inFilter=s=>(ui.tab=="all"||(ui.tab=="fav"?fav.has(s.id):ui.tab=="file"?urls[s.id]:ui.tab=="3"?isBroadcast(s)&&(!ui.prog||progOf(s)==ui.prog):ui.tab=="5"?inAnyTour(s)&&(!ui.prog||tourSet(ui.prog).has(s.id)):ui.tab=="4"?isCover(s)&&(!ui.prog||covOf(s)==ui.prog):ui.tab=="2"?isRemake(s)&&(!ui.prog||remkOf(s)==ui.prog):String(s.c)==ui.tab))&&(!ui.mood||s.m==ui.mood);
+function view(){
+ const q=cleanQ(ui.q);
+ let base=D.filter(inFilter);
+ if(ui.tab=="4")base=base.slice().sort((a,b)=>(coverY(a)||9999)-(coverY(b)||9999));
+ if(ui.tab=="5"&&ui.prog){tourSet(ui.prog);const ok=new Set(base.map(s=>s.id));base=tourOrd[ui.prog].filter(i=>ok.has(i)).map(i=>S[i])}
+ return q?find(base,q):base;
+}
+function chips(){
+ $("tabs").innerHTML=TABS.map(([k,l,a])=>`<button data-tab="${k}" aria-pressed="${ui.tab==k}" aria-label="${a}">${l}</button>`).join("");
+ $("moods").innerHTML=MOODS.map(([k,l])=>`<button data-mood="${k}" aria-pressed="${ui.mood==k}">${l}</button>`).join("");
+ // 방송·콘서트를 고르면 아래에 프로그램/콘서트 단추와 관련 영상 연결을 보여 줌
+ const pw=$("progwrap"),isB=ui.tab=="3",isC=ui.tab=="5",isR=ui.tab=="2",isV=ui.tab=="4";pw.hidden=!(isB||isC||isR||isV);
+ if(isB||isC||isR||isV){
+  $("progs-l").textContent=isB?"방송 프로그램":isC?"콘서트 (연도별)":isR?"리메이크 (어디서 불렀나)":"유튜브 커버 (언제 올렸나)";
+  const G=isB?PROGS:isC?TOURS:isR?REMK:COVG,inG=isB?isBroadcast:isC?inAnyTour:isR?isRemake:isCover,has=(k,s)=>isB?progOf(s)==k:isC?tourSet(k).has(s.id):isR?remkOf(s)==k:covOf(s)==k;
+  const base=D.filter(s=>inG(s)&&(!ui.mood||s.m==ui.mood));
+  $("progs").innerHTML=[{k:"",l:isB?"전체 방송":isC?"전체 콘서트":isR?"전체 리메이크":"전체 커버"},...G].map(p=>`<button data-prog="${p.k}" aria-pressed="${ui.prog==p.k}"><span>${p.l}</span><small>${p.k?base.filter(s=>has(p.k,s)).length:base.length}곡</small></button>`).join("");
+  const p=G.find(p=>p.k==ui.prog),a=$("proglink");
+  a.hidden=!p;
+  if(p){if(isB){a.href=p.u;a.textContent=p.ul}else{a.href="https://www.youtube.com/results?search_query="+encodeURIComponent(p.u);a.textContent=p.ul||`유튜브에서 ${p.l} 영상 찾기`}}
+ }
+ $("mix").hidden=$("mixh").hidden=ui.tab!="all";if(ui.tab!="all")$("mixlist").hidden=true;
+}
+function list(){
+ const v=view();
+ $("cnt").textContent=`${v.length}곡`;
+ $("list").innerHTML=v.length?v.map(s=>`<li class="${s.id==ui.cur?"on":""}">
+  <button class="pick" data-go="${s.id}"${s.id==ui.cur?' aria-current="true"':""}><b>${esc(s.t)}</b><span><span class="tag">${MOODNAME[s.m]}</span>${esc(meta(s))}</span></button>
+  <button class="heart" data-fav="${s.id}" aria-pressed="${fav.has(s.id)}" aria-label="${esc(s.t)} 좋아요">♥</button>
+  <div class="row2">${urls[s.id]?`<button class="pl" data-go="${s.id}">앱에서 재생</button>`:""}
+   <a class="btn yt" href="${yt(s)}" target="_blank" rel="noopener" data-cnt="${s.id}">유튜브</a>
+   <a class="btn ml" href="${ml(s)}" target="_blank" rel="noopener" data-cnt="${s.id}">멜론</a></div></li>`).join("")
+  :`<li class="empty">찾는 노래가 없어요</li>`;
+}
+function top5(){
+ const a=Object.entries(plays).filter(([i])=>S[i]).sort((x,y)=>y[1]-x[1]).slice(0,5),mx=a[0]?.[1]||1;
+ $("top5").innerHTML=a.length?a.map(([i,c])=>`<div class="bar"><span>${esc(S[i].t)}</span><i style="width:${Math.max(6,c/mx*100)}%"></i><em>${c}번</em></div>`).join("")
+  :`<p class="hint" style="margin:0">노래를 들으면 여기에 많이 들은 순서로 쌓여요.</p>`;
+}
+function nowbar(){
+ const s=S[ui.cur],f=s&&urls[s.id];
+ $("nowt").textContent=s?s.t:"노래를 골라 주세요";
+ $("nows").textContent=s?(f?(au.paused?"앱에서 재생 준비":"앱에서 재생 중"):"파일 없음 · 재생을 누르면 유튜브로 열려요"):"목록에서 노래를 누르세요";
+ $("pp").textContent=s&&!f?"유튜브":"재생";
+ $("pp").setAttribute("aria-label",s&&!f?"유튜브에서 듣기":"재생");
+}
+function count(id){plays[id]=(plays[id]||0)+1;save("hj-plays",plays);top5()}
+
+// 재생
+function go(id){
+ ui.cur=id;list();snap();nowbar();
+ document.querySelector("#list li.on")?.scrollIntoView({behavior:"smooth",block:"nearest"});
+ if(urls[id]){au.src=urls[id];au.play().then(()=>count(id)).catch(()=>{})}
+ else au.pause();
+}
+function step(d){
+ const v=view();if(!v.length)return;
+ let k=v.findIndex(s=>s.id==ui.cur);k=k<0?0:(k+d+v.length)%v.length;go(v[k].id);
+}
+au.onplay=()=>{phone.classList.add("playing");nowbar()};
+au.onpause=()=>{phone.classList.remove("playing");nowbar()};
+au.onended=()=>{const v=view().filter(s=>urls[s.id]);if(!v.length)return;const k=v.findIndex(s=>s.id==ui.cur);go(v[(k+1)%v.length].id)};
+$("pp").onclick=()=>{
+ if(ui.cur<0){step(0);return}
+ if(!urls[ui.cur]){const a=document.createElement("a");a.href=yt(S[ui.cur]);a.target="_blank";a.rel="noopener";a.click();count(ui.cur);return}
+ au.play().catch(()=>{});
+};
+$("st").onclick=()=>au.pause();
+// 노래모음: 유튜브에 올라온 노래모음 영상 목록 (영상마다 들어 있는 노래 표시)
+const YT="https://www.youtube.com/watch?v=",YS="https://www.youtube.com/results?search_query=";
+const MIX=[
+ {t:"정규 2집 IM HERO 2 전곡 플레이리스트",by:"임영웅 공식 채널",len:"11곡",url:YT+"cFD4vb77E64",
+  s:["답장을 보낸지","ULSSIGU","순간을 영원처럼","들꽃이 될게요","비가 와서","Wonderful Life","그댈 위한 멜로디","돌아보지 마세요","알겠어요 미안해요","나는야 HERO","우리에게 안녕"]},
+ {t:"IM HERO 2 TOUR playlist (콘서트 실황)",by:"임영웅 공식 채널",len:"26곡 · 1시간 46분",url:YS+encodeURIComponent("임영웅 IM HERO 2 TOUR playlist"),
+  s:["답장을 보낸지","무지개","ULSSIGU","그댈 위한 멜로디","Do or Die","Home","히어로","우리에게 안녕","사랑해요 그대를","보금자리","Wonderful Life","나는야 HERO","London Boy","연애편지","우리들의 블루스","이제 나만 믿어요","순간을 영원처럼","별빛 같은 나의 사랑아","돌아보지 마세요","천국보다 아름다운","사랑해 진짜","모래 알갱이","들꽃이 될게요","비가 와서","아버지","인생찬가"]},
+ {t:"정규 1집 IM HERO 전곡",by:"유튜브 검색",len:"12곡",url:YS+encodeURIComponent("임영웅 IM HERO 정규 1집 전곡"),
+  s:["다시 만날 수 있을까","무지개","손이 참 곱던 그대","우리들의 블루스","아버지","A bientot","사랑역","보금자리","사랑해 진짜","연애편지","사랑해요 그대를","인생찬가"]},
+ {t:"IM HERO 10 (데뷔 10주년) 전곡",by:"유튜브 검색",len:"10곡",url:YS+encodeURIComponent("임영웅 IM HERO 10 전곡"),
+  s:["모이세","Baila","또또","부디 행복해질 것","미워요","모래 알갱이","사랑은 늘 도망가","A bientot","살아온 우리에게","New York"]},
+ {t:"미스터트롯 경연무대 전체 모음",by:"TV CHOSUN JOY 공식 채널",len:"6곡",url:YT+"V8S--05LCSo",
+  s:["어느 60대 노부부 이야기","바램","배신자","보라빛 엽서","두 주먹","일편단심 민들레야"]},
+ {t:"사랑의 콜센타 임영웅 노래모음 2시간 연속듣기",by:"미스&미스터트롯 공식 채널",len:"2시간",url:YT+"fgnAnpM253Y",s:[]},
+ {t:"트롯라디오 임영웅 무대 모음",by:"TV CHOSUN JOY 공식 채널",len:"3곡",url:YT+"SD-QJxIS-qo",
+  s:["서울의 달","봄봄봄","그대라는 사치"]},
+ {t:"콘서트 영웅 노래자랑 모음 (쇼츠)",by:"임영웅 공식 채널",len:"9곡",url:YS+encodeURIComponent("임영웅 영웅 노래자랑"),
+  s:["사랑했나봐","내 사랑 내 곁에","오래된 노래","겁쟁이","멋진인생","데스노트","내 여자라니까","진달래꽃","천상연"]},
+ {t:"불후의 명곡 – 임영웅과 친구들 (2025)",by:"유튜브 검색",len:"8곡",url:YS+encodeURIComponent("불후의 명곡 임영웅과 친구들"),
+  s:["무지개","별빛 같은 나의 사랑아","순간을 영원처럼","다행이다","그때 헤어지면 돼","삼성동","그대 그리고 나","인생찬가"]}
+];
+const byName=t=>{const k=norm(t);return S.find(x=>norm(x.t)==k)||S.find(x=>norm(x.t).startsWith(k))};
+function mixList(){
+ const files=D.filter(s=>urls[s.id]);
+ const mine=files.length?`<li class="mixcard"><b>내 음악 파일 이어 듣기</b><span class="meta">이 기기에 넣은 파일 · ${files.length}곡</span><button class="mine" data-mine="1">앱에서 처음부터 이어 듣기</button></li>`:"";
+ $("mixlist").innerHTML=mine+MIX.map((m,i)=>`<li class="mixcard"><b>${esc(m.t)}</b><span class="meta">${esc(m.by)} · ${esc(m.len)}</span>
+  ${m.s.length?`<details><summary>들어 있는 노래 ${m.s.length}곡 보기</summary><ol class="mixsongs">${m.s.map((t,j)=>{const x=byName(t);return `<li>${x?`<button data-go="${x.id}">${j+1}. ${esc(t)}</button>`:`<span>${j+1}. ${esc(t)}</span>`}</li>`}).join("")}</ol></details>`:`<span class="meta">노래 목록은 영상 설명에서 볼 수 있어요.</span>`}
+  <a class="btn yt" href="${m.url}" target="_blank" rel="noopener">유튜브에서 듣기</a></li>`).join("");
+}
+$("mix").onclick=()=>{const l=$("mixlist"),open=l.hidden;if(open)mixList();l.hidden=!open;$("mix").setAttribute("aria-expanded",open);$("mix").textContent=open?"노래모음 닫기":"노래모음 듣기"};
+$("mixlist").addEventListener("click",e=>{if(e.target.closest("[data-mine]")){const w=view().filter(s=>urls[s.id]);if(w.length)go(w[0].id)}});
+$("pv").onclick=()=>step(-1);
+$("nx").onclick=()=>step(1);
+
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-prog],[data-tab],[data-mood],[data-go],[data-fav],[data-cnt],[data-link],[data-unpend]");if(!b)return;
+ if(b.dataset.prog!=null){ui.prog=b.dataset.prog;chips();list();checkQ();snap()}
+ else if(b.dataset.tab!=null){
+  // "내 파일"을 누르면 휴대폰·컴퓨터의 저장장치(파일 고르기 창)를 바로 열어 줌
+  if(b.dataset.tab=="file")$("fi").click();
+  if(b.dataset.tab!=ui.tab)ui.prog="";
+  ui.tab=b.dataset.tab;chips();list();checkQ();snap()}
+ else if(b.dataset.mood!=null){ui.mood=b.dataset.mood;chips();list();checkQ();snap()}
+ else if(b.dataset.go!=null){if(linking!=null)linkTo(+b.dataset.go);else go(+b.dataset.go)}
+ else if(b.dataset.link!=null)setLink(+b.dataset.link);
+ else if(b.dataset.unpend!=null){pend.splice(+b.dataset.unpend,1);pendList()}
+ else if(b.dataset.fav!=null){const i=+b.dataset.fav;fav.has(i)?fav.delete(i):fav.add(i);save("hj-fav",[...fav]);list()}
+ else if(b.dataset.cnt!=null)count(+b.dataset.cnt);
+});
+// 찾기 칸: 입력하는 순간 검사, 틀리면 칸 아래에 이유 한 줄
+function checkQ(){
+ const v=ui.q.trim(),q=cleanQ(ui.q),m=$("qmsg"),box=$("q"),all=$("qall");
+ let why="",n=0;all.hidden=true;
+ if(v&&!/[0-9a-zA-Z가-힣ㄱ-ㅎ]/.test(v))why="글자나 숫자로 써 주세요. 기호만으로는 찾을 수 없어요.";
+ else if(v&&q&&!view().length){
+  n=find(S,q).length;
+  if(n){why=`지금 고른 분류·기분에는 없어요. 전체에서 ${n}곡을 찾았어요.`;all.hidden=false}
+  else if(/[ㅏ-ㅣ]/.test(v))why="글자가 덜 완성됐어요. 끝까지 써 주세요.";
+  else why=`'${v}'와 맞는 노래가 없어요. 제목 일부나 초성(예: ㅂㄹ)으로 써 보세요.`;
+ }
+ m.textContent=why;box.setAttribute("aria-invalid",why&&!n?"true":"false");m.classList.toggle("ok",!!n);
+}
+$("qall").onclick=()=>{ui.tab="all";ui.mood="";ui.prog="";chips();list();checkQ();snap()};
+$("linkx").onclick=()=>{setLink(null);$("myfiles").scrollIntoView({behavior:"smooth",block:"start"})};
+$("q").oninput=e=>{ui.q=e.target.value;list();checkQ();snap()};
+
+// 햄버거 메뉴
+const ham=$("ham"),menu=$("menu");
+function setMenu(open){menu.hidden=!open;ham.setAttribute("aria-expanded",open);ham.setAttribute("aria-label",open?"메뉴 닫기":"메뉴 열기");if(open)menu.querySelector("a").focus()}
+ham.onclick=()=>setMenu(menu.hidden);
+menu.onclick=e=>{const a=e.target.closest("[data-jump]");if(!a)return;e.preventDefault();setMenu(false);if(a.dataset.jump=="mix"&&$("mixlist").hidden){if(ui.tab!="all"){ui.tab="all";chips();list()}$("mix").click()}$(a.dataset.jump).scrollIntoView({behavior:"smooth",block:"start"});ham.focus()};
+document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!menu.hidden){setMenu(false);ham.focus()}});
+document.addEventListener("click",e=>{if(!menu.hidden&&!e.target.closest("#menu,#ham"))setMenu(false)});
+
+// 내 음악 파일 (이 기기의 IndexedDB에 저장)
+let db=null;
+const odb=()=>new Promise(r=>{try{const q=indexedDB.open("hero-jukebox",1);q.onupgradeneeded=()=>q.result.createObjectStore("f");q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+const put=(k,v)=>new Promise(r=>{if(!db)return r();try{const t=db.transaction("f","readwrite");t.objectStore("f").put(v,k);t.oncomplete=r;t.onerror=r}catch(e){r()}});
+const norm=s=>s.toLowerCase().replace(/\(.*?\)/g,"").replace(/[^0-9a-z가-힣]/g,"");
+const keys=S.map(s=>({id:s.id,k:norm(s.t)})).sort((a,b)=>b.k.length-a.k.length);
+// 이름으로 짝 못 지은 파일: 직접 노래를 골라 연결
+let pend=[],linking=null;
+function pendList(){
+ $("pend").hidden=!pend.length;
+ $("pendl").innerHTML=pend.map((f,i)=>`<li><span class="fname">${esc(f.name)}</span><div class="prow"><button class="plink" data-link="${i}">노래 고르기</button><button class="pdel" data-unpend="${i}" aria-label="${esc(f.name)} 빼기">빼기</button></div></li>`).join("");
+}
+function setLink(i){
+ linking=i;const on=i!=null;
+ $("linkbar").hidden=!on;phone.classList.toggle("linking",on);
+ if(on){$("linkt").textContent=`'${pend[i].name}'에 맞는 노래를 목록에서 누르세요`;if(ui.tab=="file"){ui.tab="all";chips();list()}$("pick").scrollIntoView({behavior:"smooth",block:"start"})}
+}
+async function linkTo(id){
+ const f=pend[linking];if(!f)return setLink(null);
+ if(urls[id])URL.revokeObjectURL(urls[id]);
+ urls[id]=URL.createObjectURL(f);await put(id,f);
+ pend.splice(linking,1);setLink(null);pendList();
+ fmsg(`'${f.name}' 파일을 '${S[id].t}'에 연결했어요.`);
+ ui.cur=id;list();nowbar();
+ $("myfiles").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function fmsg(extra){
+ const n=Object.keys(urls).length;
+ $("fmsg").textContent=(n?`파일이 연결된 노래: ${n}곡. `:"아직 넣은 파일이 없어요. ")+(extra||"");
+}
+$("fi").onchange=async e=>{
+ let ok=0,miss=[],bad=[];
+ for(const f of e.target.files){
+  if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|aac|wav|ogg|flac)$/i.test(f.name)){bad.push(f.name);continue}
+  const nm=norm(f.name.replace(/\.[^.]+$/,""));
+  const hit=keys.find(x=>x.k&&nm.includes(x.k));
+  if(!hit){miss.push(f.name);pend.push(f);continue}
+  if(urls[hit.id])URL.revokeObjectURL(urls[hit.id]);
+  urls[hit.id]=URL.createObjectURL(f);await put(hit.id,f);ok++;
+ }
+ // 틀리면 칸 아래 이유 한 줄
+ $("ferr").textContent=bad.length?`음악 파일(mp3 등)만 넣을 수 있어요: ${bad.slice(0,2).join(", ")}${bad.length>2?" 등":""}`
+  :miss.length?`제목을 못 찾은 파일 ${miss.length}개는 아래에서 직접 노래를 골라 주세요.`:"";
+ pendList();
+ fmsg(`이번에 ${ok}곡을 짝지었어요.`);
+ e.target.value="";if(ok){ui.tab="file";chips()}list();nowbar();
+};
+$("clr").onclick=()=>{
+ if(db){try{const o=db.transaction("f","readwrite").objectStore("f");for(const k in urls)o.delete(+k)}catch(e){}}
+ for(const k in urls)URL.revokeObjectURL(urls[k]);
+ urls={};pend=[];setLink(null);pendList();au.pause();au.removeAttribute("src");$("ferr").textContent="";fmsg();list();nowbar();
+};
+
+// 새로 고침해도 고른 상태 유지 (Claude 화면에서만 동작)
+function snap(){window.claude?.hot?.snapshot?.(()=>ui)}
+async function start(d){
+ Object.assign(ui,d&&typeof d=="object"?d:{});
+ $("q").value=ui.q||"";
+ chips();list();top5();checkQ();nowbar();
+ db=await odb();
+ if(db){try{const t=db.transaction("f").objectStore("f").openCursor();
+  t.onsuccess=()=>{const c=t.result;if(c){if(typeof c.key=="number")urls[c.key]=URL.createObjectURL(c.value);c.continue()}else{fmsg();list();nowbar()}}}catch(e){}}
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+
+</script>
+</body>
+</html>
